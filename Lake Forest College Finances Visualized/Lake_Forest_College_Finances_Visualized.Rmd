@@ -1,0 +1,168 @@
+---
+title: "Lake Forest College Finances Visualized"
+author: "LFC Student"
+date: "2026-12-04"
+output: 
+  html_document:
+    toc: true
+    toc_depth: 1
+    toc_float: true
+    theme: journal
+---
+
+```{r setup, include=FALSE, echo=FALSE}
+knitr::opts_chunk$set(echo = FALSE, results = 'hide', message = FALSE, warning = FALSE)
+library(tidyverse) #For ggplot, readr, and dplyr!
+```
+
+# Introduction
+
+On October 10th, 2026, at 4:59pm, all students received an email from Lake Forest College president, Mike Sosulski (REFERENCE1). The email informed them that at the September meeting, the Board of Trustees approved a 5.5% increase in tuition and fees set to go into effect at the start of the College's next fiscal year (June 1, 2027). The stated reason for this increase was to invest in the student experience, including: "increased parking capacity, improvements to student housing, and continued investment in health and wellness, career support, and other services that help students thrive". The revenue of the College is estimated to increase by $1.55 million and will begin to "bring our published price more accurately in line with the true value of a Lake Forest Education".
+
+As a student, I had heard whispers of the school's financial situation however have wanted to take a deeper ever since Dr. Jill Baren's effective immediately leave on December 10th, 2024 (REFERENCE2). I aim to approach the College's finance reports with an open mind and no bias. However, as a student I will disclose that this is complicated by the tuition increase. All views expressed here do not necessarily reflect those of the College. Statements and assumptions made here should not by cited anywhere without consent of the author and should be treated as personal communication between me, and you, the reader. In this light, I will do my best to present the information, where it is gathered from, and my preliminary understanding of the College's finance in an unbiased matter.
+
+# Data and Methods
+
+Data regarding the College's finance are taken from two main sources: [the College's "Accounting Documents" webpage](https://www.lakeforest.edu/offices-and-departments/business-office/accounting-office/accounting-documents "Go to the College's Accounting Documents webpage"), and the self reported information on the [Integrated Postsecondary Education Data System (IPEDS)](https://nces.ed.gov/ipeds/reported-data/146481?year=2001&surveyNumber=1 "Go to IPEDS"). Overlap may be present between the two webpages however the IPEDS webpage includes significantly more data as it goes back to 2001 (compared to the accounting documents going back to 2021). The quality of the data on IPEDS does vary by year, as some sections are present intermittently or only in later years. This will be disclosed when applicable.
+
+I primarily seek to visualize the following data: Net Student Revenue (Tuition & Fees, Room & Board), Net Assets (with and without donor restriction), Salaries, Net Assets (at the beginning and end of the fiscal year), Institutional Grants/Scholarship Aide, Tuition by Year (both on and off campus), and Employee Counts.
+
+
+## Net Student Revenue
+
+### Tuition & Fees
+
+### Room & Board
+
+## Net Assets
+
+### With Donor Restriction
+
+### Without Donor Restriction
+
+## Salaries
+
+## Net Assets
+
+### Beginning/End of the Fiscal Year
+
+## Institutional Grants/Scholarship Aide
+
+## Tuition by Year 
+### (both on and off campus)
+
+## Employee Counts
+```{r Employee_Counts, fig.show="hold", out.width="50%"}
+#FIGURE: Employee Counts Since 2001
+employee_count_since_2001_FILE <- paste0("Employee_Count_LFC.csv")
+employee_count_since_2001_long <- read_csv(employee_count_since_2001_FILE) |>
+#Table was created by hand, all data is published under IPEDS and checkable for anyone reading!
+pivot_longer(
+  cols = c(`Part-Time`, `Full-Time`, `Total`),
+  names_to = "Employment Status",
+  values_to = "Headcount"
+  )
+
+employee_count_since_2001_long |>
+  ggplot(mapping = aes(x = Year, y = Headcount, color = `Employment Status`)) +
+  geom_line() + 
+    scale_color_manual(
+    values = c(
+      "Total" = "#AEA2B4",
+      "Full-Time" = "#CA0029",
+      "Part-Time" = "black"
+    )) +
+  labs(
+    title = "Lake Forest College Staffing, 2001-2024",
+    x = "Fall Employee Headcount by Year",
+    y = "Number of Employees",
+    caption = "Source: IPEDS",
+  )
+  # NEXT FIGURE: Employee Counts using Tax Forms
+  employee_count_990_FILE <- read_csv("LFC_990.csv")
+  
+employee_count_990 <- read_csv("LFC_990.csv")
+
+employee_count_since_2008_990 <- employee_count_990 |>
+  ggplot(aes(x = Year, y = Employees)) +
+  geom_line(color ="#CA0029") +
+  labs(
+    title = "Lake Forest College Employees Reported on Form 990, 2008–2024",
+    x = "Calendar Year",
+    y = "Employees",
+    caption = "Source: IRS Form 990 from ProPublica"
+  )
+
+print(employee_count_since_2008_990)
+```
+
+Left Graph:
+
+IPEDS includes all paid employees on the College's payroll as of November 1st of the reporting year. Employees are categorized by Standard Occupational Classification (SOC) activity, full/part-time status, and faculty status. As such, it includes full-time & part-time paid staff, instructional staff and adjuncts, graduate assistants (where applicable), staff on paid leave or sabbatical (and any temporary replacement hired to cover them), and non-instructional and administrative staff. IPEDS does NOT count undergraduate student workers (such as campus jobs or students employed through Federal Work-Study), third-party contractors, casual/ad-hoc workers, or unpaid personnel.
+
+Right Graph:
+
+Pre-2008 990 IRS forms utilized *"Number of employees employed in the pay period that includes March 12"* as a snapshot to record headcounts of the filing company. Due to a change in methodology, all data prior to 2008 will be discarded. Such as data is publicly accessible on [Propublica](https://projects.propublica.org/nonprofits/organizations/362167770?utm_source=chatgpt.com, "Go To: Propublica"). From 2008 onward, cumulative annual headcount on Part I, Line 5 reports: "Total number of individuals employed in a calendar year". 
+
+### Employee Counts by Department
+
+```{r Employee_Counts_By_Department}
+employee_count_data_FILE <- paste0(
+  "number-of-full-and-part-time-staff-and-graduate-assistants-",
+  "by-primary-occupational-category-fall-2024-2026-12-04-16-43.csv"
+  ) #importing this way because doing it as read_csv() decreased the readability of the code.
+
+employee_count_by_department_clean <- read_csv(
+  employee_count_data_FILE,
+  skip = 7) |> # Skipping 7 rows to get to the actual header.
+  filter(!is.na(Total), #Removing all NA values
+         !str_detect(`Occupational category`, "^All staff")) |> #Filtering out "All staff" summary cell
+  mutate(percentage = round((Total / 426) * 100, 2)) #adding a percentage column. 426 is from the raw excel total.
+ 
+ggplot( #creating ggplot
+  employee_count_by_department_clean, #dataframe insertion
+  aes(x = reorder(`Occupational category`, percentage), y = percentage) #reordering to make bars in ascending order
+) + 
+  geom_segment( #adding the stems to the lollipops
+    aes(xend = `Occupational category`, y = 0, yend = percentage),
+    color = "Black",
+    linewidth = 1) +
+  geom_point(size = 2.5, color = "#CA0029") + #adding the dots
+  scale_y_discrete(expand = expansion(add = c(1,1))) +
+  coord_flip() + #flipping x and y axis to reduce crowding
+  labs(
+    title = "Employees by Department % in Fall 2024",
+    caption = "Source: IPEDS",
+    x = "Occupational Category",
+    y = "Percentage"
+  )
+  
+employee_count_by_department_clean
+
+```
+
+Data is from the IPEDS's Institution Characteristics for Lake Forest College (UnitId: 146481) for Fall '24. All categories are self-reported by the College. Once again, IPEDS does not consider all workers associated with the College. See above for more details.
+
+On the College's [2024 IRS Form 990](https://www.lakeforest.edu/pdf/2024-Lake%20Forest%20College-990-Public%20Disclosure%20Copy.pdf, "Go To: 2024 IRS FORM 990"), 1,510 employees were reported.
+
+# Results and Data Analysis
+
+
+# Discussion and Limitations
+
+```{r}
+
+```
+
+# Conclusion
+
+```{r}
+
+```
+
+# References
+REFERENCE 1: the email
+REFERENCE2: https://patch.com/illinois/lakeforest/lake-forest-college-president-abruptly-departs-after-2-years
+REFERENCE 3: college wbsite
+REFERENCE 4: IPEDS
+REFERENCE 5: LFC Human Resources reported to PEDs for employeee headcount https://nces.ed.gov/ipeds/institution-profile/146481#human-resources
