@@ -78,7 +78,7 @@ employee_count_since_2001_long |>
     y = "Number of Employees",
     caption = "Source: IPEDS",
   )
-  # NEXT FIGURE: Employee Counts using Tax Forms
+# NEXT FIGURE: Employee Counts using Tax Forms
   employee_count_990_FILE <- read_csv("LFC_990.csv")
   
 employee_count_990 <- read_csv("LFC_990.csv")
@@ -146,6 +146,10 @@ Data is from the IPEDS's Institution Characteristics for Lake Forest College (Un
 On the College's [2024 IRS Form 990](https://www.lakeforest.edu/pdf/2024-Lake%20Forest%20College-990-Public%20Disclosure%20Copy.pdf, "Go To: 2024 IRS FORM 990"), 1,510 employees were reported.
 
 # Results and Data Analysis
+
+## COVID-19 Considerations:
+
+TO DO: "college received $2,094,651 in federal HEERF III Student Share Grant funds under the CRRSAA and American Rescue Plan (ARP) programs. By June 30, 2022, it had drawn down the full amount to distribute emergency financial aid grants to 1,319 students." preliminary google AI search.
 
 
 # Discussion and Limitations
